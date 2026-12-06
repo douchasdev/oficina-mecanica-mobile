@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Demonstração dos Requisitos — Oficina Mecânica</title>
+<style>
+  :root {
+    --bg: #eef1f5;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --muted: #5b6676;
+    --border: #dce1e8;
+    --primary: #1e3a8a;
+    --primary-soft: #e8edf9;
+    --accent: #b45309;
+    --accent-soft: #fdf3e5;
+    --ok: #15803d;
+    --code-bg: #0f1b33;
+    --code-ink: #e6edf7;
+    --code-key: #8ab4ff;
+    --code-str: #9ae6b4;
+    --code-com: #7c8aa5;
+    --radius: 14px;
+    --mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.6;
+  }
+  a { color: var(--primary); }
+
+  /* Header */
+  header.hero {
+    background: var(--primary);
+    color: #fff;
+    padding: 56px 24px 40px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  .hero .kicker {
+    display: inline-block;
+    background: rgba(255,255,255,.15);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .3px;
+  }
+  .hero h1 { font-size: clamp(28px, 5vw, 44px); margin: 16px 0 8px; line-height: 1.15; }
+  .hero p { margin: 0; color: #cdd7f0; font-size: 17px; max-width: 60ch; }
+  .hero .meta { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .hero .meta span {
+    background: rgba(255,255,255,.12);
+    padding: 6px 12px; border-radius: 8px; font-size: 14px;
+  }
+
+  /* Sticky nav */
+  nav.toc {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(255,255,255,.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  nav.toc .wrap { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 24px; }
+  nav.toc a {
+    text-decoration: none; color: var(--muted); font-weight: 600; font-size: 14px;
+    padding: 6px 12px; border-radius: 8px;
+  }
+  nav.toc a:hover { background: var(--primary-soft); color: var(--primary); }
+
+  main { padding: 40px 24px 10px; }
+  section { margin-bottom: 48px; }
+  h2 {
+    font-size: 24px; margin: 0 0 6px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  h2 .count {
+    font-size: 13px; font-weight: 700; color: var(--ok);
+    background: #e6f4ea; padding: 2px 10px; border-radius: 999px;
+  }
+  .section-intro { color: var(--muted); margin: 0 0 24px; max-width: 70ch; }
+
+  /* Requirement blocks */
+  .req { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+         padding: 20px 22px; margin-bottom: 16px; }
+  .req-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .badge {
+    flex: none;
+    font-family: var(--mono); font-weight: 700; font-size: 13px;
+    color: #fff; background: var(--primary);
+    padding: 3px 9px; border-radius: 7px;
+  }
+  .req h3 { margin: 0; font-size: 18px; }
+  .req .how { margin: 12px 0 0; color: var(--ink); }
+  .req .file {
+    display: inline-block; margin-top: 12px;
+    font-family: var(--mono); font-size: 12.5px; color: var(--accent);
+    background: var(--accent-soft); padding: 3px 9px; border-radius: 6px;
+  }
+
+  pre {
+    margin: 14px 0 0; padding: 16px; overflow-x: auto;
+    background: var(--code-bg); color: var(--code-ink);
+    border-radius: 10px; font-family: var(--mono); font-size: 13px; line-height: 1.55;
+  }
+  pre .c { color: var(--code-com); font-style: italic; }
+  pre .k { color: var(--code-key); }
+  pre .s { color: var(--code-str); }
+
+  /* Functional table */
+  table { width: 100%; border-collapse: collapse; background: var(--surface);
+          border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--primary-soft); color: var(--primary); font-size: 14px; }
+  td { font-size: 15px; }
+  tr:last-child td { border-bottom: none; }
+  td .rf { font-family: var(--mono); font-weight: 700; color: var(--primary); }
+  td code { font-family: var(--mono); font-size: 12.5px; color: var(--accent);
+            background: var(--accent-soft); padding: 2px 6px; border-radius: 5px; }
+
+  .stack { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .stack span { background: var(--surface); border: 1px solid var(--border);
+                padding: 6px 12px; border-radius: 999px; font-size: 13.5px; font-weight: 600; }
+
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 32px 24px 48px; }
+  @media (max-width: 600px) { .hero { padding: 40px 18px 32px; } main { padding: 28px 16px; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="kicker">Projeto Final — Desenvolvimento Mobile · UTFPR Campus Santa Helena</span>
+    <h1>Sistema de Gestão para Oficinas Mecânicas</h1>
+    <p>Aplicativo mobile em React Native (Expo) que demonstra, na prática, a aplicação de
+       todos os requisitos obrigatórios da disciplina — Tema 8.</p>
+    <div class="meta">
+      <span><strong>Autor:</strong> Douglas Rezende Chagas</span>
+      <span><strong>Stack:</strong> React Native + Expo + TypeScript</span>
+      <span><strong>Cobertura:</strong> 11 técnicos + 9 funcionais</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#tecnicos">Requisitos técnicos</a>
+    <a href="#funcionais">Requisitos funcionais</a>
+    <a href="#arquitetura">Arquitetura</a>
+    <a href="#stack">Tecnologias</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- ============ TÉCNICOS ============ -->
+  <section id="tecnicos">
+    <h2>Requisitos técnicos <span class="count">11 / 11</span></h2>
+    <p class="section-intro">Cada requisito abaixo traz uma descrição de como foi aplicado, o
+    arquivo responsável no projeto e um trecho real do código.</p>
+
+    <!-- RT1 -->
+    <div class="req">
+      <div class="req-head"><span class="badge">RT1</span><h3>Interface mobile estruturada e organizada</h3></div>
+      <p class="how">Design system central com tokens de cor, espaçamento, tipografia e raios,
+      consumidos por componentes reutilizáveis (Button, Input, Card, StatusBadge...).</p>
+      <span class="file">src/theme/index.ts</span>
+<pre><span class="k">export const</span> colors = {
+  primary: <span class="s">'#1E3A8A'</span>, accent: <span class="s">'#F59E0B'</span>,
+  background: <span class="s">'#F3F4F6'</span>, surface: <span class="s">'#FFFFFF'</span>,
+  text: <span class="s">'#111827'</span>, success: <span class="s">'#16A34A'</span>, danger: <span class="s">'#DC2626'</span>,
+};
+<span class="k">export const</span> spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 };</pre>
+    </div>
+
+    <!-- RT2 -->
+    <div class="req">
+      <div class="req-head"><span class="badge">RT2</span><h3>Navegação com React Navigation</h3></div>
+      <p class="how">Stack + Bottom Tabs, com fluxo que alterna entre telas de autenticação e o
+      app, e abas diferentes por perfil (cliente, mecânico, administrador).</p>
+      <span class="file">src/navigation/AppNavigator.tsx · RootNavigator.tsx</span>
+<pre><span class="c">// Abas montadas conforme o perfil do usuário logado</span>
+&lt;Tab.Navigator&gt;
+  &lt;Tab.Screen name=<span class="s">"VehiclesTab"</span> component={VehiclesStack} /&gt;
+  &lt;Tab.Screen name=<span class="s">"AppointmentsTab"</span> component={AppointmentsStack} /&gt;
+&lt;/Tab.Navigator&gt;
+
+<span class="c">// RootNavigator decide: logado → app, senão → login</span>
+{user ? &lt;AppNavigator /&gt; : &lt;AuthNavigator /&gt;}</pre>
+    </div>
+
+    <!-- RT3 -->
+    <div class="req">
+      <div class="req-head"><span class="badge">RT3</span><h3>Componentes e gerenciamento de estado</h3></div>
+      <p class="how">Estado global via Context API (autenticação e toasts) + componentes
+      funcionais com hooks (useState, useCallback, useFocusEffect).</p>
+      <span class="file">src/contexts/AuthContext.tsx</span>
+<pre><span class="k">const</span> AuthContext = createContext&lt;AuthContextValue&gt;();
+
+<span class="k">export function</span> AuthProvider({ children }) {
+  <span class="k">const</span> [user, setUser] = useState&lt;User | null&gt;(null);
+  <span class="k">const</span> signIn = <span class="k">async</span> (email, senha) =&gt; {
+    <span class="k">const</span> logged = <span class="k">await</span> authRepository.login(email, senha);
+    setUser(logged);
+  };
+}</pre>
+    </div>
+
+    <!-- RT4 -->
+    <div class="req">
+      <div class="req-head"><span class="badge">RT4</span><h3>Listas performáticas (FlatList e SectionList)</h3></div>
+      <p class="how">FlatList nas listas de veículos, agendamentos e ordens de serviço;
+      SectionList no histórico, agrupando manutenções por veículo.</p>
+      <span class="file">src/screens/vehicles/VehicleListScreen.tsx · history/HistoryScreen.tsx</span>
+<pre><span class="c">// Lista de veículos</span>
+&lt;FlatList data={filtered} keyExtractor={(i) =&gt; String(i.id)}
+  renderItem={({ item }) =&gt; &lt;Card&gt;...&lt;/Card&gt;} /&gt;
+
+<span class="c">// Histórico agrupado por veículo</span>
+&lt;SectionList sections={sections}
+  renderSectionHeader={({ section }) =&gt; &lt;Text&gt;{section.title}&lt;/Text&gt;} /&gt;</pre>
+    </div>
+
+    <!-- RT5 -->
+    <div class="req">
+      <div class="req-head"><span class="badge">RT5</span><h3>Consumo de APIs externas + requisições assíncronas</h3></div>
+      <p class="how">FIPE (marcas/modelos de veículos) e ViaCEP (endereço por CEP), via cliente
+      HTTP próprio com <code>fetch</code>, timeout por <code>AbortController</code> e tratamento de erro.</p>
+      <span class="file">src/api/fipeApi.ts · viaCepApi.ts · httpClient.ts</span>
+<pre><span class="k">const</span> BASE = <span class="s">'https://parallelum.com.br/fipe/api/v1/carros'</span>;
+<span class="k">export function</span> fetchBrands() { <span class="k">return</span> getJson(`${BASE}/marcas`); }
+
+<span class="c">// httpClient: assíncrono com timeout</span>
+<span class="k">const</span> response = <span class="k">await</span> fetch(url, { signal: controller.signal });
+<span class="k">if</span> (!response.ok) <span class="k">throw new</span> ApiError(<span class="s">'Falha na requisição.'</span>);</pre>
+    </div>
+
+    <!-- RT6 -->
+    <div class="req">
+      <div class="req-head"><span class="badge">RT6</span><h3>Persistência local simples (AsyncStorage)</h3></div>
+      <p class="how">Guarda a sessão do usuário logado, mantendo o login entre aberturas do app.</p>
+      <span class="file">src/storage/session.ts</span>
+<pre><span class="k">import</span> AsyncStorage <span class="k">from</span> <span class="s">'@react-native-async-storage/async-storage'</span>;
+
+<span class="k">await</span> AsyncStorage.setItem(<span class="s">'@oficina:session_user_id'</span>, String(userId));
+<span class="k">const</span> value = <span class="k">await</span> AsyncStorage.getItem(<span class="s">'@oficina:session_user_id'</span>);
+<span class="k">await</span> AsyncStorage.removeItem(<span class="s">'@oficina:session_user_id'</span>); <span class="c">// logout</span></pre>
+    </div>
+
+    <!-- RT7 -->
+    <div class="req">
+      <div class="req-head"><span class="badge">RT7</span><h3>Persistência de dados com SQLite</h3></div>
+      <p class="how">Banco principal (expo-sqlite) com migrations versionadas e repositórios por
+      entidade: usuários, veículos, agendamentos, ordens de serviço, orçamentos.</p>
+      <span class="file">src/database/connection.ts · migrations.ts · repositories/</span>
+<pre><span class="k">const</span> db = <span class="k">await</span> SQLite.openDatabaseAsync(<span class="s">'oficina.db'</span>);
+<span class="k">await</span> db.execAsync(<span class="s">'PRAGMA foreign_keys = ON;'</span>);
+
+CREATE TABLE service_orders (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  appointment_id INTEGER REFERENCES appointments(id),
+  mechanic_id INTEGER REFERENCES users(id),
+  status TEXT NOT NULL DEFAULT <span class="s">'aguardando'</span>
+);</pre>
+    </div>
+
+    <!-- RT8 -->
+    <div class="req">
+      <div class="req-head"><span class="badge">RT8</span><h3>Utilização da câmera para captura de imagens</h3></div>
+      <p class="how">Fotos do veículo/avaria na ordem de serviço (expo-camera), copiadas do cache
+      para armazenamento estável antes de salvar a referência no banco.</p>
+      <span class="file">src/screens/serviceOrders/CameraCaptureScreen.tsx · utils/photos.ts</span>
+<pre><span class="k">const</span> photo = <span class="k">await</span> cameraRef.current.takePictureAsync({ quality: 0.6 });
+<span class="k">const</span> storedUri = <span class="k">await</span> persistPhoto(photo.uri); <span class="c">// documentDirectory</span>
+<span class="k">await</span> serviceOrderRepository.addPhoto(serviceOrderId, storedUri);</pre>
+    </div>
+
+    <!-- RT9 -->
+    <div class="req">
+      <div class="req-head"><span class="badge">RT9</span><h3>Integração com GPS e mapas (geolocalização)</h3></div>
+      <p class="how">No agendamento, o cliente marca o local do atendimento usando a localização
+      atual (expo-location) ou tocando no mapa (react-native-maps).</p>
+      <span class="file">src/screens/appointments/AppointmentFormScreen.tsx</span>
+<pre><span class="k">const</span> pos = <span class="k">await</span> Location.getCurrentPositionAsync({});
+setCoords({ latitude: pos.coords.latitude, longitude: pos.coords.longitude });
+
+&lt;MapView onPress={handleMapPress}&gt;
+  &lt;Marker coordinate={coords} /&gt;
+&lt;/MapView&gt;</pre>
+    </div>
+
+    <!-- RT10 -->
+    <div class="req">
+      <div class="req-head"><span class="badge">RT10</span><h3>Tratamento de erros e validações</h3></div>
+      <p class="how">Validações reutilizáveis (e-mail, senha, placa, ano, CEP, valores), try/catch
+      em toda operação, ErrorBoundary global e estados de loading/empty/error nas telas.</p>
+      <span class="file">src/utils/validation.ts · components/ErrorBoundary.tsx · StateViews.tsx</span>
+<pre><span class="k">export function</span> validatePlate(v) {
+  <span class="k">const</span> re = /^[A-Z]{3}[0-9][0-9A-Z][0-9]{2}$/; <span class="c">// antiga + Mercosul</span>
+  <span class="k">return</span> re.test(limpa) ? <span class="k">null</span> : <span class="s">'Placa inválida (ex.: ABC1D23).'</span>;
+}
+
+<span class="c">// ErrorBoundary evita que um erro de render feche o app</span>
+<span class="k">static</span> getDerivedStateFromError(error) { <span class="k">return</span> { hasError: <span class="k">true</span> }; }</pre>
+    </div>
+
+    <!-- RT11 -->
+    <div class="req">
+      <div class="req-head"><span class="badge">RT11</span><h3>Boas práticas de organização e arquitetura</h3></div>
+      <p class="how">Separação em camadas: UI (screens/components) nunca acessa o banco direto —
+      passa por repositórios/serviços; validações e formatação centralizadas em utils.</p>
+      <span class="file">src/ (ver seção Arquitetura)</span>
+<pre>screens  →  repositories  →  SQLite
+   │             │
+components     services / utils  (validação, formatação, hash)</pre>
+    </div>
+  </section>
+
+  <!-- ============ FUNCIONAIS ============ -->
+  <section id="funcionais">
+    <h2>Requisitos funcionais <span class="count">9 / 9</span></h2>
+    <p class="section-intro">Tema 8 — gestão de oficinas mecânicas. Cada requisito é atendido por
+    uma tela/fluxo navegável no app.</p>
+    <table>
+      <thead>
+        <tr><th>#</th><th>Requisito</th><th>Onde é aplicado</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="rf">RF1</span></td><td>Cliente faz cadastro e autenticação</td><td>Telas <code>Login</code> / <code>Register</code> + <code>authRepository</code> (senha com hash SHA-256)</td></tr>
+        <tr><td><span class="rf">RF2</span></td><td>Cliente cadastra e gerencia veículos (modelo, placa, ano)</td><td><code>VehicleList</code> / <code>VehicleForm</code> com FIPE e placa única</td></tr>
+        <tr><td><span class="rf">RF3</span></td><td>Cliente solicita agendamento de manutenção</td><td><code>AppointmentForm</code> (data + local no mapa/GPS)</td></tr>
+        <tr><td><span class="rf">RF4</span></td><td>Administrador visualiza e gerencia agendamentos</td><td><code>AdminAppointmentList</code> / <code>AppointmentDetail</code> (confirmar/cancelar)</td></tr>
+        <tr><td><span class="rf">RF5</span></td><td>Mecânico cadastra diagnósticos e serviços</td><td><code>ServiceOrderDetail</code></td></tr>
+        <tr><td><span class="rf">RF6</span></td><td>Elaboração de orçamentos (peças, serviços, valores)</td><td><code>BudgetForm</code> + <code>budgetRepository</code></td></tr>
+        <tr><td><span class="rf">RF7</span></td><td>Cliente visualiza e aprova/rejeita orçamentos</td><td><code>AppointmentDetail</code></td></tr>
+        <tr><td><span class="rf">RF8</span></td><td>Mecânico atualiza o status das ordens de serviço</td><td><code>ServiceOrderDetail</code> (seletor de status)</td></tr>
+        <tr><td><span class="rf">RF9</span></td><td>Cliente consulta histórico de manutenções</td><td><code>HistoryScreen</code> (SectionList por veículo)</td></tr>
+      </tbody>
+    </table>
+    <p class="section-intro" style="margin-top:16px">
+      <strong>Extra implementado:</strong> o administrador escolhe o mecânico responsável, e a
+      ordem de serviço fica vinculada e exibindo <em>veículo + cliente + mecânico</em>.
+    </p>
+  </section>
+
+  <!-- ============ ARQUITETURA ============ -->
+  <section id="arquitetura">
+    <h2>Arquitetura do projeto</h2>
+    <p class="section-intro">Organização em camadas, com responsabilidades separadas (RT11).</p>
+<pre>src/
+├── api/            <span class="c"># Clientes HTTP (FIPE, ViaCEP) + httpClient</span>
+├── components/     <span class="c"># UI reutilizável (Button, Card, Icon, Motion...)</span>
+├── contexts/       <span class="c"># Estado global (Auth, Toast)</span>
+├── database/       <span class="c"># SQLite: conexão, migrations, repositories</span>
+├── navigation/     <span class="c"># React Navigation (stacks + tabs por perfil)</span>
+├── screens/        <span class="c"># Telas por domínio (auth, vehicles, appointments...)</span>
+├── storage/        <span class="c"># AsyncStorage (sessão)</span>
+├── theme/          <span class="c"># Design system + tokens de movimento</span>
+├── types/          <span class="c"># Tipos de domínio (TypeScript)</span>
+└── utils/          <span class="c"># Validação, formatação, hash, fotos, haptics</span></pre>
+  </section>
+
+  <!-- ============ STACK ============ -->
+  <section id="stack">
+    <h2>Tecnologias utilizadas</h2>
+    <div class="stack">
+      <span>React Native</span><span>Expo (SDK 58)</span><span>TypeScript</span>
+      <span>React Navigation</span><span>expo-sqlite</span><span>AsyncStorage</span>
+      <span>expo-camera</span><span>expo-location</span><span>react-native-maps</span>
+      <span>expo-image-picker</span><span>Reanimated</span><span>@expo/vector-icons</span>
+      <span>API FIPE</span><span>API ViaCEP</span>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Projeto Final — Desenvolvimento Mobile · UTFPR Campus Santa Helena<br />
+  Douglas Rezende Chagas — Sistema de Gestão para Oficinas Mecânicas
+</footer>
+
+</body>
+</html>
