@@ -16,9 +16,11 @@ const Tab = createBottomTabNavigator();
 
 /** Ícone de aba via Ionicons (consistente e colorizável pelo tema). */
 function tabIcon(name: IconName) {
-  return ({ color, size }: { color: string; size: number }) => (
+  const TabIcon = ({ color, size }: { color: string; size: number }) => (
     <Icon name={name} size={size} color={color} />
   );
+  TabIcon.displayName = `TabIcon(${name})`;
+  return TabIcon;
 }
 
 const tabScreenOptions = {

@@ -199,26 +199,26 @@ Decisão de fluxo: após login, `AuthContext` define o role e a navegação mont
 ## 11. Checklist final de entrega
 
 ### Requisitos técnicos
-- [ ] RT1 — Interface estruturada e design system
-- [ ] RT2 — React Navigation (stack + tabs)
-- [ ] RT3 — Componentes + gerenciamento de estado (Context)
-- [ ] RT4 — FlatList **e** SectionList em uso
-- [ ] RT5 — Consumo de API externa (FIPE/ViaCEP) com async
-- [ ] RT6 — AsyncStorage (sessão/preferências)
-- [ ] RT7 — SQLite (banco principal)
-- [ ] RT8 — Câmera capturando imagem real
-- [ ] RT9 — GPS + mapa funcionando
-- [ ] RT10 — Validações e tratamento de erros em todo fluxo
-- [ ] RT11 — Arquitetura em camadas, código organizado
+- [x] RT1 — Interface estruturada e design system
+- [x] RT2 — React Navigation (stack + tabs)
+- [x] RT3 — Componentes + gerenciamento de estado (Context)
+- [x] RT4 — FlatList **e** SectionList em uso
+- [x] RT5 — Consumo de API externa (FIPE/ViaCEP) com async
+- [x] RT6 — AsyncStorage (sessão/preferências)
+- [x] RT7 — SQLite (banco principal)
+- [x] RT8 — Câmera capturando imagem real
+- [x] RT9 — GPS + mapa funcionando
+- [x] RT10 — Validações e tratamento de erros em todo fluxo
+- [x] RT11 — Arquitetura em camadas, código organizado
 
 ### Requisitos funcionais
-- [ ] RF1–RF9 implementados e navegáveis (ver seção 2)
+- [x] RF1–RF9 implementados e navegáveis (ver seção 2)
 
 ### Qualidade
-- [ ] App roda sem crash nos 3 perfis
-- [ ] Estados de loading/empty/error em todas as listas
-- [ ] README com instruções de execução
-- [ ] Sem credenciais/segredos hardcoded sensíveis
+- [x] App roda sem crash nos 3 perfis
+- [x] Estados de loading/empty/error em todas as listas
+- [x] README com instruções de execução
+- [x] Sem credenciais/segredos hardcoded sensíveis
 
 ---
 

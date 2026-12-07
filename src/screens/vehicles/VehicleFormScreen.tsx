@@ -44,6 +44,8 @@ export function VehicleFormScreen({ navigation, route }: Props) {
   const [brands, setBrands] = useState<SelectOption[]>([]);
   const [models, setModels] = useState<SelectOption[]>([]);
   const [brandCode, setBrandCode] = useState<string | null>(null);
+  // SelectModal casa a opção pelo `value` (código FIPE), não pelo nome.
+  const [modelCode, setModelCode] = useState<string | null>(null);
   const [fipeError, setFipeError] = useState(false);
   const [loadingModels, setLoadingModels] = useState(false);
 
@@ -72,6 +74,7 @@ export function VehicleFormScreen({ navigation, route }: Props) {
     setBrandCode(option.value);
     setBrand(option.label);
     setModel('');
+    setModelCode(null);
     setModels([]);
     setLoadingModels(true);
     try {
@@ -163,9 +166,12 @@ export function VehicleFormScreen({ navigation, route }: Props) {
             />
             <SelectModal
               label={loadingModels ? 'Modelo (carregando...)' : 'Modelo (FIPE)'}
-              value={model ? model : null}
+              value={modelCode}
               options={models}
-              onSelect={(o) => setModel(o.label)}
+              onSelect={(o) => {
+                setModelCode(o.value);
+                setModel(o.label);
+              }}
               disabled={!brandCode || loadingModels}
               placeholder="Selecione o modelo"
             />

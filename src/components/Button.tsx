@@ -47,11 +47,11 @@ export function Button({
     <AnimatedPressable
       onPress={onPress}
       onPressIn={() => {
-        scale.value = withTiming(0.96, { duration: motion.duration.feedback });
+        scale.set(withTiming(0.96, { duration: motion.duration.feedback }));
         if (haptic && !isDisabled) tapLight();
       }}
       onPressOut={() => {
-        scale.value = withTiming(1, { duration: motion.duration.feedback });
+        scale.set(withTiming(1, { duration: motion.duration.feedback }));
       }}
       disabled={isDisabled}
       accessibilityRole="button"

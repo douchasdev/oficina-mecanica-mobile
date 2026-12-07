@@ -28,20 +28,33 @@ export async function findById(id: number): Promise<Vehicle | null> {
   return db.getFirstAsync<Vehicle>('SELECT * FROM vehicles WHERE id = ?', [id]);
 }
 
-/** Verifica se já existe a mesma placa para o usuário (ignora opcionalmente um id). */
-async function plateExists(userId: number, plate: string, ignoreId?: number): Promise<boolean> {
+const DUPLICATE_PLATE_MESSAGE = 'Esta placa já está cadastrada no sistema.';
+
+/**
+ * Placa é única no sistema todo (identifica um único veículo físico), independente do
+ * cliente. Ignora opcionalmente um id (edição do próprio veículo).
+ */
+async function plateExists(plate: string, ignoreId?: number): Promise<boolean> {
   const db = await getDatabase();
   const row = await db.getFirstAsync<{ id: number }>(
-    `SELECT id FROM vehicles WHERE user_id = ? AND plate = ?${ignoreId ? ' AND id <> ?' : ''}`,
-    ignoreId ? [userId, formatPlate(plate), ignoreId] : [userId, formatPlate(plate)]
+    `SELECT id FROM vehicles WHERE plate = ?${ignoreId ? ' AND id <> ?' : ''}`,
+    ignoreId ? [formatPlate(plate), ignoreId] : [formatPlate(plate)]
   );
   return !!row;
 }
 
+/** Traduz a violação do índice único (corrida entre checagem e escrita) para mensagem amigável. */
+function rethrowFriendly(err: unknown): never {
+  if (/UNIQUE constraint failed: vehicles\.plate/i.test(String((err as Error)?.message ?? err))) {
+    throw new Error(DUPLICATE_PLATE_MESSAGE);
+  }
+  throw err;
+}
+
 export async function create(input: VehicleInput): Promise<number> {
   const db = await getDatabase();
-  if (await plateExists(input.user_id, input.plate)) {
-    throw new Error('Você já possui um veículo com esta placa.');
+  if (await plateExists(input.plate)) {
+    throw new Error(DUPLICATE_PLATE_MESSAGE);
   }
   const result = await db.runAsync(
     `INSERT INTO vehicles (user_id, brand, model, year, plate, color)
@@ -54,15 +67,14 @@ export async function create(input: VehicleInput): Promise<number> {
       formatPlate(input.plate),
       input.color?.trim() ?? null,
     ]
-  );
+  ).catch(rethrowFriendly);
   return result.lastInsertRowId;
 }
 
 export async function update(id: number, input: Omit<VehicleInput, 'user_id'>): Promise<void> {
   const db = await getDatabase();
-  const current = await findById(id);
-  if (current && (await plateExists(current.user_id, input.plate, id))) {
-    throw new Error('Você já possui outro veículo com esta placa.');
+  if (await plateExists(input.plate, id)) {
+    throw new Error(DUPLICATE_PLATE_MESSAGE);
   }
   await db.runAsync(
     `UPDATE vehicles SET brand = ?, model = ?, year = ?, plate = ?, color = ? WHERE id = ?`,
@@ -74,7 +86,7 @@ export async function update(id: number, input: Omit<VehicleInput, 'user_id'>): 
       input.color?.trim() ?? null,
       id,
     ]
-  );
+  ).catch(rethrowFriendly);
 }
 
 export async function remove(id: number): Promise<void> {

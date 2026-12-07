@@ -5,7 +5,7 @@ import type * as SQLite from 'expo-sqlite';
  * Controla a versão do schema com PRAGMA user_version para evoluções futuras.
  */
 
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 
 const CREATE_STATEMENTS = `
 CREATE TABLE IF NOT EXISTS users (
@@ -88,12 +88,34 @@ CREATE INDEX IF NOT EXISTS idx_budget_items_budget ON budget_items(budget_id);
 
 export async function runMigrations(db: SQLite.SQLiteDatabase): Promise<void> {
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version;');
-  const currentVersion = row?.user_version ?? 0;
+  let currentVersion = row?.user_version ?? 0;
 
-  if (currentVersion < SCHEMA_VERSION) {
+  // v1: schema inicial + usuários demo.
+  if (currentVersion < 1) {
     await db.execAsync(CREATE_STATEMENTS);
     await seedDefaultUsers(db);
-    await db.execAsync(`PRAGMA user_version = ${SCHEMA_VERSION};`);
+    await db.execAsync('PRAGMA user_version = 1;');
+    currentVersion = 1;
+  }
+
+  // v2: placa única no sistema todo (índice único em vehicles.plate).
+  if (currentVersion < 2) {
+    const duplicates = await db.getAllAsync<{ plate: string }>(
+      'SELECT plate FROM vehicles GROUP BY plate HAVING COUNT(*) > 1'
+    );
+    if (duplicates.length === 0) {
+      await db.execAsync(
+        'CREATE UNIQUE INDEX IF NOT EXISTS idx_vehicles_plate_unique ON vehicles(plate);'
+      );
+      await db.execAsync(`PRAGMA user_version = ${SCHEMA_VERSION};`);
+    } else {
+      // Bases antigas podem ter a mesma placa em clientes diferentes. Não apagamos dados:
+      // a regra segue garantida pelo repositório e o índice é criado no próximo início,
+      // depois que as duplicatas forem removidas.
+      console.warn(
+        `[migrations] v2 adiada: placas duplicadas (${duplicates.map((d) => d.plate).join(', ')}).`
+      );
+    }
   }
 }
 

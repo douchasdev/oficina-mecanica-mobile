@@ -48,6 +48,6 @@ export function validatePositiveNumber(value: string | number, field = 'Valor'):
 }
 
 /** Agrega erros de um objeto de validações; retorna o primeiro erro encontrado. */
-export function firstError(errors: Array<string | null>): string | null {
+export function firstError(errors: (string | null)[]): string | null {
   return errors.find((e) => e !== null) ?? null;
 }

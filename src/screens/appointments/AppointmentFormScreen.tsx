@@ -169,10 +169,12 @@ export function AppointmentFormScreen({ navigation }: Props) {
             mode="date"
             display={Platform.OS === 'ios' ? 'inline' : 'default'}
             minimumDate={new Date()}
-            onChange={(event, selected) => {
+            onValueChange={(_event, selected) => {
+              // Android fecha o diálogo ao confirmar; no iOS (inline) ele segue visível.
               setShowPicker(Platform.OS === 'ios');
-              if (event.type === 'set' && selected) setDate(selected);
+              setDate(selected);
             }}
+            onDismiss={() => setShowPicker(false)}
           />
         )}
 
