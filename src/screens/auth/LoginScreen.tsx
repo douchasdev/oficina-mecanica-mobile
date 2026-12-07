@@ -73,10 +73,6 @@ export function LoginScreen({ navigation }: Props) {
             onPress={() => navigation.navigate('Register')}
             style={styles.spaced}
           />
-
-          <Text style={styles.hint}>
-            Demo: admin@oficina.com / mecanico@oficina.com — senha 123456
-          </Text>
         </ScrollView>
       </KeyboardAvoidingView>
     </Screen>
@@ -90,10 +86,4 @@ const styles = StyleSheet.create({
   title: { ...typography.h1, color: colors.primary, marginTop: spacing.sm },
   subtitle: { ...typography.body, color: colors.textMuted },
   spaced: { marginTop: spacing.sm },
-  hint: {
-    ...typography.caption,
-    color: colors.textMuted,
-    textAlign: 'center',
-    marginTop: spacing.lg,
-  },
 });
